@@ -970,10 +970,11 @@
           <div class="results-summary" id="results-summary"></div>
         </div>
         <div class="results-actions">
+          <button type="button" class="btn-primary" id="btn-share">Share Results</button>
           <button type="button" class="btn-secondary" id="btn-copy">Copy List</button>
           <button type="button" class="btn-secondary" id="btn-csv">Export CSV</button>
           <button type="button" class="btn-secondary" id="btn-print">Print</button>
-          <button type="button" class="btn-primary" id="btn-restart">New Ranking</button>
+          <button type="button" class="btn-secondary" id="btn-restart">New Ranking</button>
         </div>
       </div>
 
@@ -1494,7 +1495,59 @@
         renderCard("right", m.right[m.rightIdx]);
       }
 
+      // Each dot separates ranks. Commas join tied IDs, each prefixed by its tier.
+      function rankingLink() {
+        const ranks = getRankedGroups(state).map(group =>
+          group.map(id => state.tierMap[id] + id).join(",")
+        );
+        const url = new URL(location.pathname, location.origin);
+        url.hash = `ranking=v1:${state.scope}:${state.battles}:${ranks.join(".")}`;
+        return url.href;
+      }
+
+      function readRanking(hash) {
+        if (hash.length > 1500) return null;
+        const match = /^#ranking=v1:([a-z0-9-]+):([0-9]{1,3}):([a-zA-Z0-9_,.]+)$/.exec(hash);
+        if (!match) return null;
+        const [, scope, count, ranks] = match;
+        if (![...elScopeGrid.children].some(button => button.dataset.scope === scope)) return null;
+        const roster = getRoster(scope);
+        const remaining = new Set(roster.map(p => p.id));
+        const tierMap = {};
+        const groups = [];
+        for (const rank of ranks.split(".")) {
+          const group = [];
+          for (const entry of rank.split(",")) {
+            const tier = entry[0];
+            const id = entry.slice(1);
+            if (!TIERS.includes(tier) || !remaining.delete(id)) return null;
+            group.push(id);
+            tierMap[id] = tier;
+          }
+          groups.push(group);
+        }
+        if (remaining.size) return null;
+        return {
+          shared: true, done: true, scope, runs: [groups], tierMap,
+          totalItems: roster.length, battles: Number(count), ties: roster.length - groups.length
+        };
+      }
+
+      async function shareResults() {
+        const link = rankingLink();
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast("Ranking link copied!");
+        } catch {
+          window.prompt("Copy this ranking link to share it:", link);
+        }
+      }
+
       function renderResults() {
+        const shared = Boolean(state.shared);
+        elResults.querySelector("h2").textContent = shared ? "Shared Presidential Ranking" : "Your Presidential Ranking";
+        elResults.querySelector(".tier-controls").classList.toggle("hidden", shared);
+        elResults.querySelector(".tier-tip").classList.toggle("hidden", shared);
         showView("results");
         elTierPreset.value = state.tierPreset || "bell";
         const tieText = state.ties > 0 ? ` · ${state.ties} tie${state.ties === 1 ? "" : "s"}` : "";
@@ -1534,7 +1587,7 @@
             e.preventDefault();
             zoneEl.classList.remove("drag-over");
             const id = e.dataTransfer.getData("text/plain") || draggedId;
-            if (id && state.tierMap[id] !== tier) {
+            if (!shared && Object.hasOwn(state.tierMap, id) && state.tierMap[id] !== tier) {
               state.tierMap[id] = tier;
               saveSession();
               renderResults();
@@ -1544,13 +1597,14 @@
           if (buckets[tier].length === 0) {
             const empty = document.createElement("span");
             empty.className = "tier-empty";
-            empty.textContent = "Drop presidents here";
+            empty.textContent = shared ? "Empty" : "Drop presidents here";
             zoneEl.appendChild(empty);
           } else {
             for (const item of buckets[tier]) {
               const chip = document.createElement("div");
               chip.className = "tier-chip";
-              chip.draggable = true;
+              chip.draggable = !shared;
+              if (shared) chip.style.cursor = "default";
               chip.dataset.id = item.id;
 
               chip.addEventListener("dragstart", e => {
@@ -1592,7 +1646,7 @@
               chip.appendChild(rankSpan);
               chip.appendChild(createPortrait(item.id));
               chip.appendChild(nameSpan);
-              chip.appendChild(select);
+              if (!shared) chip.appendChild(select);
               zoneEl.appendChild(chip);
             }
           }
@@ -1759,6 +1813,7 @@
       });
 
       document.getElementById("btn-restart").addEventListener("click", () => {
+        if (state.shared) window.history.replaceState(null, "", location.pathname + location.search);
         state = null;
         history = [];
         renderSetup();
@@ -1785,6 +1840,7 @@
         });
       });
 
+      document.getElementById("btn-share").addEventListener("click", shareResults);
       document.getElementById("btn-copy").addEventListener("click", copyResults);
       document.getElementById("btn-csv").addEventListener("click", exportCsv);
       document.getElementById("btn-print").addEventListener("click", () => window.print());
@@ -1813,8 +1869,18 @@
         }
       });
 
-      // Boot
-      renderSetup();
+      // Reload on same-tab link navigation to isolate shared results from local play.
+      window.addEventListener("hashchange", () => {
+        if (state?.shared || location.hash.startsWith("#ranking=")) location.reload();
+      });
+      if (location.hash.startsWith("#ranking=")) {
+        state = readRanking(location.hash);
+        if (!state) {
+          window.history.replaceState(null, "", location.pathname + location.search);
+          showToast("This ranking link is incomplete or invalid.");
+        }
+      }
+      render();
     })();
   </script>
 </body>
