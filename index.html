@@ -6,27 +6,28 @@
   <title>U.S. Presidential Ranker</title>
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f6f4ed;
       --surface: #ffffff;
-      --surface-alt: #f9fafb;
-      --border: #dfe3e8;
-      --border-strong: #c2c9d1;
-      --text: #18202a;
-      --text-muted: #5a6573;
-      --accent: #1e3a5f;
-      --accent-hover: #152b47;
-      --accent-soft: #e8eef5;
-      --gold: #b08b36;
+      --surface-alt: #fbfaf6;
+      --border: #dcd8ca;
+      --border-strong: #b9b6ab;
+      --text: #112340;
+      --text-muted: #495971;
+      --accent: #082653;
+      --accent-hover: #16427b;
+      --accent-soft: #eaf0f8;
+      --gold: #f1cc70;
       --radius: 14px;
       --shadow: 0 4px 18px rgba(17, 24, 39, 0.06);
       --shadow-lg: 0 10px 30px rgba(17, 24, 39, 0.1);
 
-      --tier-S: #e05a4f;
-      --tier-A: #e88d3a;
-      --tier-B: #e0b83d;
-      --tier-C: #58a86c;
-      --tier-D: #4b86b4;
-      --tier-F: #737b87;
+      --crimson: #a12238;
+      --tier-S: var(--gold);
+      --tier-A: var(--accent);
+      --tier-B: #28558b;
+      --tier-C: #405c50;
+      --tier-D: #525c70;
+      --tier-F: var(--crimson);
     }
 
     * {
@@ -61,7 +62,6 @@
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--gold);
       margin-bottom: 6px;
     }
 
@@ -78,6 +78,20 @@
       font-size: 0.98rem;
       max-width: 600px;
       margin: 8px auto 0;
+    }
+
+    @media screen {
+      header.app-header {
+        background: var(--accent);
+        padding: 22px 16px 26px;
+        border-radius: var(--radius);
+        border-bottom: 4px solid var(--gold);
+        box-shadow: var(--shadow);
+      }
+
+      header.app-header h1 { color: white; }
+      header.app-header p.subtitle { color: #e1eaf7; }
+      .eyebrow { color: var(--gold); }
     }
 
     .panel {
@@ -115,6 +129,11 @@
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--crimson);
+      outline-offset: 3px;
     }
 
     .btn-primary {
@@ -213,6 +232,7 @@
     }
 
     .scope-card.selected {
+      box-shadow: inset 4px 0 var(--gold);
       border-color: var(--accent);
       background: var(--accent-soft);
     }
@@ -290,7 +310,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #366094);
+      background: linear-gradient(90deg, var(--accent), var(--crimson));
       border-radius: 999px;
       transition: width 0.25s ease;
     }
@@ -600,7 +620,7 @@
       margin-top: 2px;
     }
 
-    .tier-label[data-tier="S"] { background: var(--tier-S); }
+    .tier-label[data-tier="S"] { background: var(--tier-S); color: var(--accent); }
     .tier-label[data-tier="A"] { background: var(--tier-A); }
     .tier-label[data-tier="B"] { background: var(--tier-B); }
     .tier-label[data-tier="C"] { background: var(--tier-C); }
@@ -624,7 +644,7 @@
 
     .tier-empty {
       font-size: 0.82rem;
-      color: #9aa3af;
+      color: #586477;
       font-style: italic;
       padding: 14px 8px;
     }
@@ -740,7 +760,7 @@
       padding: 0 7px;
     }
 
-    .tier-pill[data-tier="S"] { background: var(--tier-S); }
+    .tier-pill[data-tier="S"] { background: var(--tier-S); color: var(--accent); }
     .tier-pill[data-tier="A"] { background: var(--tier-A); }
     .tier-pill[data-tier="B"] { background: var(--tier-B); }
     .tier-pill[data-tier="C"] { background: var(--tier-C); }
@@ -753,7 +773,7 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #18202a;
+      background: #112340;
       color: #ffffff;
       padding: 10px 18px;
       border-radius: 999px;
