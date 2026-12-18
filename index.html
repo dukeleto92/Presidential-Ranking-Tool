@@ -824,7 +824,11 @@
 
       <div class="section-label">Choose who to rank</div>
       <div class="scope-grid" id="scope-grid">
-        <button type="button" class="scope-card selected" data-scope="all-45">
+        <button type="button" class="scope-card selected" data-scope="standard">
+          <span class="scope-title">Standard Ranking (43)</span>
+          <span class="scope-meta">Excludes William Henry Harrison and James Garfield due to their short tenures</span>
+        </button>
+        <button type="button" class="scope-card" data-scope="all-45">
           <span class="scope-title">All Presidents (45)</span>
           <span class="scope-meta">Unique individuals · ~170–200 picks</span>
         </button>
@@ -1070,6 +1074,8 @@
 
       function getRoster(scope) {
         switch (scope) {
+          case "standard":
+            return PRESIDENTS_UNIQUE.filter(p => p.id !== "wh_harrison" && p.id !== "garfield");
           case "all-47": return PRESIDENTS_SPLIT.slice();
           case "early": return PRESIDENTS_UNIQUE.filter(p => p.startYear < 1901);
           case "modern-century": return PRESIDENTS_UNIQUE.filter(p => p.startYear >= 1901);
@@ -1112,7 +1118,6 @@
       }
 
       // Application State
-      let selectedScope = "all-45";
       let state = null;
       let history = [];
       let isAnimating = false;
@@ -1126,6 +1131,7 @@
       const elResumeBanner = document.getElementById("resume-banner");
       const elResumeInfo = document.getElementById("resume-info");
       const elScopeGrid = document.getElementById("scope-grid");
+      let selectedScope = elScopeGrid.querySelector(".selected").dataset.scope;
       const elOptShowMeta = document.getElementById("opt-show-meta");
 
       const elStatMatchup = document.getElementById("stat-matchup");
