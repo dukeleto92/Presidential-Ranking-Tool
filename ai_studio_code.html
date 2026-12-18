@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>U.S. Presidential Ranker</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #dfe3e8;
+      --border-strong: #c2c9d1;
+      --text: #18202a;
+      --text-muted: #5a6573;
+      --accent: #1e3a5f;
+      --accent-hover: #152b47;
+      --accent-soft: #e8eef5;
+      --gold: #b08b36;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(17, 24, 39, 0.06);
+      --shadow-lg: 0 10px 30px rgba(17, 24, 39, 0.1);
+
+      --tier-S: #e05a4f;
+      --tier-A: #e88d3a;
+      --tier-B: #e0b83d;
+      --tier-C: #58a86c;
+      --tier-D: #4b86b4;
+      --tier-F: #737b87;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    header.app-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    header.app-header h1 {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.75rem, 3.6vw, 2.4rem);
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    header.app-header p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 600px;
+      margin: 8px auto 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-lg {
+      padding: 13px 28px;
+      font-size: 1rem;
+    }
+
+    /* Setup Screen */
+    .resume-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #c9d6e6;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+
+    .resume-banner .info {
+      font-size: 0.92rem;
+      color: var(--accent);
+    }
+
+    .resume-banner .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .scope-card {
+      text-align: left;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      color: var(--text);
+    }
+
+    .scope-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .scope-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .scope-card .scope-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .scope-card .scope-meta {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Arena / Matchup Screen */
+    .arena-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .progress-stats strong {
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e6e9ee;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #366094);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .matchup-prompt {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .matchup-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .vs-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      width: 44px;
+    }
+
+    .president-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 22px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease, background 0.14s ease;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+      color: var(--text);
+    }
+
+    .president-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .president-card:focus-visible {
+      outline: 3px solid rgba(30, 58, 95, 0.35);
+      outline-offset: 2px;
+    }
+
+    .president-card.flash-win {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .term-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid #c9d6e6;
+      color: var(--accent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .pres-name {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .pres-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .pres-meta .party {
+      font-size: 0.82rem;
+    }
+
+    .tied-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    .keycap {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .arena-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .arena-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kbd-hint {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .kbd-hint kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text);
+    }
+
+    /* Results Screen */
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+
+    .results-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .results-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .view-tab {
+      background: transparent;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .view-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .tier-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .tier-controls select {
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tier-tip {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Tier Rows */
+    .tier-board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      min-height: 76px;
+    }
+
+    .tier-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: 0.03em;
+      user-select: none;
+    }
+
+    .tier-label span.tier-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .tier-label[data-tier="S"] { background: var(--tier-S); }
+    .tier-label[data-tier="A"] { background: var(--tier-A); }
+    .tier-label[data-tier="B"] { background: var(--tier-B); }
+    .tier-label[data-tier="C"] { background: var(--tier-C); }
+    .tier-label[data-tier="D"] { background: var(--tier-D); }
+    .tier-label[data-tier="F"] { background: var(--tier-F); }
+
+    .tier-dropzone {
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      transition: background 0.12s ease;
+    }
+
+    .tier-dropzone.drag-over {
+      background: var(--accent-soft);
+      outline: 2px dashed var(--accent);
+      outline-offset: -3px;
+    }
+
+    .tier-empty {
+      font-size: 0.82rem;
+      color: #9aa3af;
+      font-style: italic;
+      padding: 14px 8px;
+    }
+
+    .tier-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .tier-chip:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.12);
+    }
+
+    .tier-chip.dragging {
+      opacity: 0.45;
+    }
+
+    .tier-chip .chip-rank {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    .tier-chip .chip-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tier-chip .chip-year {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .tier-chip select.move-select {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      cursor: pointer;
+      padding: 0 2px;
+      margin-left: 2px;
+    }
+
+    /* Ranked Table View */
+    .ranked-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table.ranked-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.ranked-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.ranked-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #eef0f3;
+      vertical-align: middle;
+    }
+
+    table.ranked-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.ranked-table tr:hover td {
+      background: #fafbfc;
+    }
+
+    .rank-num {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0 7px;
+    }
+
+    .tier-pill[data-tier="S"] { background: var(--tier-S); }
+    .tier-pill[data-tier="A"] { background: var(--tier-A); }
+    .tier-pill[data-tier="B"] { background: var(--tier-B); }
+    .tier-pill[data-tier="C"] { background: var(--tier-C); }
+    .tier-pill[data-tier="D"] { background: var(--tier-D); }
+    .tier-pill[data-tier="F"] { background: var(--tier-F); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #18202a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .panel {
+        padding: 18px;
+      }
+
+      .matchup-stage {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .vs-badge {
+        width: 100%;
+        height: 24px;
+      }
+
+      .president-card {
+        min-height: 155px;
+        padding: 20px 16px;
+      }
+
+      .keycap, .kbd-hint {
+        display: none;
+      }
+
+      .tier-row {
+        grid-template-columns: 56px 1fr;
+      }
+
+      .tier-label {
+        font-size: 1.25rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .results-actions, .results-toolbar, .tier-tip, .app-header p.subtitle, .tier-chip select.move-select {
+        display: none !important;
+      }
+      .panel {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .tier-row, .tier-chip {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="eyebrow">Interactive Ranking Tool</div>
+      <h1>U.S. Presidential Ranker</h1>
+      <p class="subtitle">
+        Pick the better president in each head-to-head matchup to generate your personal best-to-worst list and tier breakdown.
+      </p>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <section id="setup-view" class="panel">
+      <div id="resume-banner" class="resume-banner hidden">
+        <div class="info" id="resume-info">You have a saved session in progress.</div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btn-resume">Resume</button>
+          <button type="button" class="btn-secondary" id="btn-discard">Discard</button>
+        </div>
+      </div>
+
+      <div class="section-label">Choose who to rank</div>
+      <div class="scope-grid" id="scope-grid">
+        <button type="button" class="scope-card selected" data-scope="all-45">
+          <span class="scope-title">All Presidents (45)</span>
+          <span class="scope-meta">Unique individuals · ~170–200 picks</span>
+        </button>
+        <button type="button" class="scope-card" data-scope="all-47">
+          <span class="scope-title">All Presidencies (47)</span>
+          <span class="scope-meta">Split non-consecutive terms · ~180–215 picks</span>
+        </button>
+        <button type="button" class="scope-card" data-scope="early">
+          <span class="scope-title">1789–1901 (24)</span>
+          <span class="scope-meta">Washington to McKinley · ~70–85 picks</span>
+        </button>
+        <button type="button" class="scope-card" data-scope="modern-century">
+          <span class="scope-title">1901–Present (21)</span>
+          <span class="scope-meta">T. Roosevelt to present · ~60–75 picks</span>
+        </button>
+        <button type="button" class="scope-card" data-scope="post-ww2">
+          <span class="scope-title">Post-WWII (14)</span>
+          <span class="scope-meta">Truman to present · ~33–41 picks</span>
+        </button>
+      </div>
+
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="opt-show-meta" checked />
+          Show term numbers, years, and political party during matchups
+        </label>
+        <button type="button" class="btn-primary btn-lg" id="btn-start">
+          Start Ranking →
+        </button>
+      </div>
+    </section>
+
+    <!-- MATCHUP VIEW -->
+    <section id="arena-view" class="panel hidden">
+      <div class="arena-topbar">
+        <div class="progress-stats">
+          <span>Matchup <strong id="stat-matchup">1</strong></span>
+          <span>Progress: <strong id="stat-percent">0%</strong></span>
+          <span id="stat-ties-wrap" class="hidden">Ties: <strong id="stat-ties">0</strong></span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn-ghost" id="btn-toggle-meta-arena">Hide details</button>
+          <button type="button" class="btn-ghost" id="btn-back-menu">Menu</button>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="matchup-prompt">Which president do you rank higher?</div>
+
+      <div class="matchup-stage">
+        <button type="button" class="president-card" id="card-left" aria-label="Choose left president">
+          <span class="keycap">← / A</span>
+          <div class="term-badge" id="left-badge">#1</div>
+          <div class="pres-name" id="left-name">President A</div>
+          <div class="pres-meta" id="left-meta">
+            <span class="years" id="left-years"></span>
+            <span class="party" id="left-party"></span>
+          </div>
+          <div class="tied-note hidden" id="left-tied"></div>
+        </button>
+
+        <div class="vs-badge">VS</div>
+
+        <button type="button" class="president-card" id="card-right" aria-label="Choose right president">
+          <span class="keycap">→ / D</span>
+          <div class="term-badge" id="right-badge">#2</div>
+          <div class="pres-name" id="right-name">President B</div>
+          <div class="pres-meta" id="right-meta">
+            <span class="years" id="right-years"></span>
+            <span class="party" id="right-party"></span>
+          </div>
+          <div class="tied-note hidden" id="right-tied"></div>
+        </button>
+      </div>
+
+      <div class="arena-controls">
+        <button type="button" class="btn-secondary" id="btn-tie">
+          = Tie / Equal
+        </button>
+        <button type="button" class="btn-secondary" id="btn-undo" disabled>
+          ↺ Undo
+        </button>
+      </div>
+
+      <div class="arena-footer">
+        <div class="kbd-hint">
+          <span>Shortcuts:</span>
+          <span><kbd>←</kbd>/<kbd>A</kbd> Left</span>
+          <span><kbd>→</kbd>/<kbd>D</kbd> Right</span>
+          <span><kbd>↓</kbd>/<kbd>S</kbd> Tie</span>
+          <span><kbd>Z</kbd> Undo</span>
+        </div>
+        <span id="save-indicator">Progress auto-saves locally</span>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="results-view" class="panel hidden">
+      <div class="results-header">
+        <div>
+          <h2>Your Presidential Ranking</h2>
+          <div class="results-summary" id="results-summary"></div>
+        </div>
+        <div class="results-actions">
+          <button type="button" class="btn-secondary" id="btn-copy">Copy List</button>
+          <button type="button" class="btn-secondary" id="btn-csv">Export CSV</button>
+          <button type="button" class="btn-secondary" id="btn-print">Print</button>
+          <button type="button" class="btn-primary" id="btn-restart">New Ranking</button>
+        </div>
+      </div>
+
+      <div class="results-toolbar">
+        <div class="view-tabs" role="tablist">
+          <button type="button" class="view-tab active" data-view="tiers" role="tab" aria-selected="true">Tier List</button>
+          <button type="button" class="view-tab" data-view="list" role="tab" aria-selected="false">Ranked List</button>
+        </div>
+
+        <div class="tier-controls">
+          <label for="tier-preset">Tier distribution:</label>
+          <select id="tier-preset">
+            <option value="bell">Bell Curve (Default)</option>
+            <option value="even">Even Split</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tiers-container">
+        <p class="tier-tip">Drag any president chip between rows—or use its tier dropdown—to customize your tiers.</p>
+        <div class="tier-board" id="tier-board"></div>
+      </div>
+
+      <div id="list-container" class="hidden">
+        <div class="ranked-table-wrap">
+          <table class="ranked-table">
+            <thead>
+              <tr>
+                <th style="width:70px;">Rank</th>
+                <th>President</th>
+                <th>Term</th>
+                <th>Years</th>
+                <th>Party</th>
+                <th style="width:80px;">Tier</th>
+              </tr>
+            </thead>
+            <tbody id="ranked-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "presidential_ranker_state_v1";
+      const TIERS = ["S", "A", "B", "C", "D", "F"];
+      const TIER_PRESETS = {
+        bell: { S: 0.10, A: 0.16, B: 0.24, C: 0.24, D: 0.16, F: 0.10 },
+        even: { S: 1/6, A: 1/6, B: 1/6, C: 1/6, D: 1/6, F: 1/6 }
+      };
+
+      // Factual roster (45 unique individuals across 47 presidencies)
+      const PRESIDENTS_UNIQUE = [
+        { id: "washington", name: "George Washington", badge: "#1", term: "1st", years: "1789–1797", party: "Independent", startYear: 1789 },
+        { id: "j_adams", name: "John Adams", badge: "#2", term: "2nd", years: "1797–1801", party: "Federalist", startYear: 1797 },
+        { id: "jefferson", name: "Thomas Jefferson", badge: "#3", term: "3rd", years: "1801–1809", party: "Democratic-Republican", startYear: 1801 },
+        { id: "madison", name: "James Madison", badge: "#4", term: "4th", years: "1809–1817", party: "Democratic-Republican", startYear: 1809 },
+        { id: "monroe", name: "James Monroe", badge: "#5", term: "5th", years: "1817–1825", party: "Democratic-Republican", startYear: 1817 },
+        { id: "jq_adams", name: "John Quincy Adams", badge: "#6", term: "6th", years: "1825–1829", party: "Democratic-Republican / National Republican", startYear: 1825 },
+        { id: "jackson", name: "Andrew Jackson", badge: "#7", term: "7th", years: "1829–1837", party: "Democratic", startYear: 1829 },
+        { id: "van_buren", name: "Martin Van Buren", badge: "#8", term: "8th", years: "1837–1841", party: "Democratic", startYear: 1837 },
+        { id: "wh_harrison", name: "William Henry Harrison", badge: "#9", term: "9th", years: "1841", party: "Whig", startYear: 1841 },
+        { id: "tyler", name: "John Tyler", badge: "#10", term: "10th", years: "1841–1845", party: "Whig / Independent", startYear: 1841 },
+        { id: "polk", name: "James K. Polk", badge: "#11", term: "11th", years: "1845–1849", party: "Democratic", startYear: 1845 },
+        { id: "taylor", name: "Zachary Taylor", badge: "#12", term: "12th", years: "1849–1850", party: "Whig", startYear: 1849 },
+        { id: "fillmore", name: "Millard Fillmore", badge: "#13", term: "13th", years: "1850–1853", party: "Whig", startYear: 1850 },
+        { id: "pierce", name: "Franklin Pierce", badge: "#14", term: "14th", years: "1853–1857", party: "Democratic", startYear: 1853 },
+        { id: "buchanan", name: "James Buchanan", badge: "#15", term: "15th", years: "1857–1861", party: "Democratic", startYear: 1857 },
+        { id: "lincoln", name: "Abraham Lincoln", badge: "#16", term: "16th", years: "1861–1865", party: "Republican / National Union", startYear: 1861 },
+        { id: "a_johnson", name: "Andrew Johnson", badge: "#17", term: "17th", years: "1865–1869", party: "National Union / Democratic", startYear: 1865 },
+        { id: "grant", name: "Ulysses S. Grant", badge: "#18", term: "18th", years: "1869–1877", party: "Republican", startYear: 1869 },
+        { id: "hayes", name: "Rutherford B. Hayes", badge: "#19", term: "19th", years: "1877–1881", party: "Republican", startYear: 1877 },
+        { id: "garfield", name: "James A. Garfield", badge: "#20", term: "20th", years: "1881", party: "Republican", startYear: 1881 },
+        { id: "arthur", name: "Chester A. Arthur", badge: "#21", term: "21st", years: "1881–1885", party: "Republican", startYear: 1881 },
+        { id: "cleveland", name: "Grover Cleveland", badge: "#22/24", term: "22nd & 24th", years: "1885–1889, 1893–1897", party: "Democratic", startYear: 1885 },
+        { id: "b_harrison", name: "Benjamin Harrison", badge: "#23", term: "23rd", years: "1889–1893", party: "Republican", startYear: 1889 },
+        { id: "mckinley", name: "William McKinley", badge: "#25", term: "25th", years: "1897–1901", party: "Republican", startYear: 1897 },
+        { id: "t_roosevelt", name: "Theodore Roosevelt", badge: "#26", term: "26th", years: "1901–1909", party: "Republican", startYear: 1901 },
+        { id: "taft", name: "William Howard Taft", badge: "#27", term: "27th", years: "1909–1913", party: "Republican", startYear: 1909 },
+        { id: "wilson", name: "Woodrow Wilson", badge: "#28", term: "28th", years: "1913–1921", party: "Democratic", startYear: 1913 },
+        { id: "harding", name: "Warren G. Harding", badge: "#29", term: "29th", years: "1921–1923", party: "Republican", startYear: 1921 },
+        { id: "coolidge", name: "Calvin Coolidge", badge: "#30", term: "30th", years: "1923–1929", party: "Republican", startYear: 1923 },
+        { id: "hoover", name: "Herbert Hoover", badge: "#31", term: "31st", years: "1929–1933", party: "Republican", startYear: 1929 },
+        { id: "fdr", name: "Franklin D. Roosevelt", badge: "#32", term: "32nd", years: "1933–1945", party: "Democratic", startYear: 1933 },
+        { id: "truman", name: "Harry S. Truman", badge: "#33", term: "33rd", years: "1945–1953", party: "Democratic", startYear: 1945 },
+        { id: "eisenhower", name: "Dwight D. Eisenhower", badge: "#34", term: "34th", years: "1953–1961", party: "Republican", startYear: 1953 },
+        { id: "jfk", name: "John F. Kennedy", badge: "#35", term: "35th", years: "1961–1963", party: "Democratic", startYear: 1961 },
+        { id: "lbj", name: "Lyndon B. Johnson", badge: "#36", term: "36th", years: "1963–1969", party: "Democratic", startYear: 1963 },
+        { id: "nixon", name: "Richard Nixon", badge: "#37", term: "37th", years: "1969–1974", party: "Republican", startYear: 1969 },
+        { id: "ford", name: "Gerald Ford", badge: "#38", term: "38th", years: "1974–1977", party: "Republican", startYear: 1974 },
+        { id: "carter", name: "Jimmy Carter", badge: "#39", term: "39th", years: "1977–1981", party: "Democratic", startYear: 1977 },
+        { id: "reagan", name: "Ronald Reagan", badge: "#40", term: "40th", years: "1981–1989", party: "Republican", startYear: 1981 },
+        { id: "ghw_bush", name: "George H. W. Bush", badge: "#41", term: "41st", years: "1989–1993", party: "Republican", startYear: 1989 },
+        { id: "clinton", name: "Bill Clinton", badge: "#42", term: "42nd", years: "1993–2001", party: "Democratic", startYear: 1993 },
+        { id: "gw_bush", name: "George W. Bush", badge: "#43", term: "43rd", years: "2001–2009", party: "Republican", startYear: 2001 },
+        { id: "obama", name: "Barack Obama", badge: "#44", term: "44th", years: "2009–2017", party: "Democratic", startYear: 2009 },
+        { id: "trump", name: "Donald Trump", badge: "#45/47", term: "45th & 47th", years: "2017–2021, 2025–present", party: "Republican", startYear: 2017 },
+        { id: "biden", name: "Joe Biden", badge: "#46", term: "46th", years: "2021–2025", party: "Democratic", startYear: 2021 }
+      ];
+
+      function buildAll47() {
+        const list = [];
+        for (const p of PRESIDENTS_UNIQUE) {
+          if (p.id === "cleveland") {
+            list.push({ id: "cleveland_1", name: "Grover Cleveland (1st)", badge: "#22", term: "22nd", years: "1885–1889", party: "Democratic", startYear: 1885 });
+          } else if (p.id === "b_harrison") {
+            list.push(p);
+            list.push({ id: "cleveland_2", name: "Grover Cleveland (2nd)", badge: "#24", term: "24th", years: "1893–1897", party: "Democratic", startYear: 1893 });
+          } else if (p.id === "trump") {
+            list.push({ id: "trump_1", name: "Donald Trump (1st)", badge: "#45", term: "45th", years: "2017–2021", party: "Republican", startYear: 2017 });
+          } else if (p.id === "biden") {
+            list.push(p);
+            list.push({ id: "trump_2", name: "Donald Trump (2nd)", badge: "#47", term: "47th", years: "2025–present", party: "Republican", startYear: 2025 });
+          } else {
+            list.push(p);
+          }
+        }
+        return list;
+      }
+
+      const PRESIDENTS_SPLIT = buildAll47();
+
+      const PRESIDENT_LOOKUP = {};
+      for (const p of [...PRESIDENTS_UNIQUE, ...PRESIDENTS_SPLIT]) {
+        PRESIDENT_LOOKUP[p.id] = p;
+      }
+
+      function getRoster(scope) {
+        switch (scope) {
+          case "all-47": return PRESIDENTS_SPLIT.slice();
+          case "early": return PRESIDENTS_UNIQUE.filter(p => p.startYear < 1901);
+          case "modern-century": return PRESIDENTS_UNIQUE.filter(p => p.startYear >= 1901);
+          case "post-ww2": return PRESIDENTS_UNIQUE.filter(p => p.startYear >= 1945);
+          case "all-45":
+          default: return PRESIDENTS_UNIQUE.slice();
+        }
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // Exact sum of items placed across all passes of bottom-up merge sort
+      function calcTotalMergeUnits(n) {
+        let sizes = Array(n).fill(1);
+        let units = 0;
+        while (sizes.length > 1) {
+          const next = [];
+          for (let i = 0; i < sizes.length; i += 2) {
+            if (i + 1 < sizes.length) {
+              units += sizes[i] + sizes[i + 1];
+              next.push(sizes[i] + sizes[i + 1]);
+            } else {
+              next.push(sizes[i]);
+            }
+          }
+          sizes = next;
+        }
+        return units;
+      }
+
+      function groupLength(group) {
+        return group.length;
+      }
+
+      // Application State
+      let selectedScope = "all-45";
+      let state = null;
+      let history = [];
+      let isAnimating = false;
+      let draggedId = null;
+
+      // DOM Elements
+      const elSetup = document.getElementById("setup-view");
+      const elArena = document.getElementById("arena-view");
+      const elResults = document.getElementById("results-view");
+
+      const elResumeBanner = document.getElementById("resume-banner");
+      const elResumeInfo = document.getElementById("resume-info");
+      const elScopeGrid = document.getElementById("scope-grid");
+      const elOptShowMeta = document.getElementById("opt-show-meta");
+
+      const elStatMatchup = document.getElementById("stat-matchup");
+      const elStatPercent = document.getElementById("stat-percent");
+      const elStatTiesWrap = document.getElementById("stat-ties-wrap");
+      const elStatTies = document.getElementById("stat-ties");
+      const elProgressFill = document.getElementById("progress-fill");
+      const elProgressRole = document.getElementById("progress-bar-role");
+      const elBtnToggleMetaArena = document.getElementById("btn-toggle-meta-arena");
+
+      const elCardLeft = document.getElementById("card-left");
+      const elCardRight = document.getElementById("card-right");
+      const elBtnTie = document.getElementById("btn-tie");
+      const elBtnUndo = document.getElementById("btn-undo");
+
+      const elResultsSummary = document.getElementById("results-summary");
+      const elTierPreset = document.getElementById("tier-preset");
+      const elTierBoard = document.getElementById("tier-board");
+      const elTiersContainer = document.getElementById("tiers-container");
+      const elListContainer = document.getElementById("list-container");
+      const elRankedTbody = document.getElementById("ranked-tbody");
+      const elToast = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2200);
+      }
+
+      // Persistence
+      function saveSession() {
+        try {
+          const payload = { state, history: history.slice(-300) };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          // Ignore storage quota / privacy errors
+        }
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.state || !Array.isArray(parsed.state.runs)) return null;
+          return parsed;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function clearSession() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore
+        }
+      }
+
+      // Merge Sort Engine
+      function createInitialState(scope, showMeta) {
+        const roster = shuffle(getRoster(scope));
+        const runs = roster.map(p => [[p.id]]);
+        const st = {
+          scope,
+          showMeta,
+          runs,
+          nextRuns: [],
+          activeMerge: null,
+          totalItems: roster.length,
+          completedUnits: 0,
+          totalUnits: calcTotalMergeUnits(roster.length),
+          battles: 0,
+          ties: 0,
+          done: false,
+          tierPreset: "bell",
+          tierMap: {}
+        };
+        advanceQueue(st);
+        return st;
+      }
+
+      function advanceQueue(st) {
+        while (!st.done) {
+          if (st.activeMerge) {
+            const m = st.activeMerge;
+            if (m.leftIdx >= m.left.length) {
+              for (let i = m.rightIdx; i < m.right.length; i++) {
+                m.merged.push(m.right[i]);
+                st.completedUnits += groupLength(m.right[i]);
+              }
+              st.nextRuns.push(m.merged);
+              st.activeMerge = null;
+              continue;
+            }
+            if (m.rightIdx >= m.right.length) {
+              for (let i = m.leftIdx; i < m.left.length; i++) {
+                m.merged.push(m.left[i]);
+                st.completedUnits += groupLength(m.left[i]);
+              }
+              st.nextRuns.push(m.merged);
+              st.activeMerge = null;
+              continue;
+            }
+            // Ready for user comparison
+            return;
+          }
+
+          if (st.runs.length >= 2) {
+            const left = st.runs.shift();
+            const right = st.runs.shift();
+            st.activeMerge = { left, right, leftIdx: 0, rightIdx: 0, merged: [] };
+            continue;
+          }
+
+          if (st.runs.length === 1) {
+            st.nextRuns.push(st.runs.shift());
+          }
+
+          if (st.nextRuns.length <= 1) {
+            st.runs = st.nextRuns;
+            st.nextRuns = [];
+            st.done = true;
+            st.completedUnits = st.totalUnits;
+            assignTiers(st, st.tierPreset);
+            return;
+          }
+
+          // Start next pass
+          st.runs = st.nextRuns;
+          st.nextRuns = [];
+        }
+      }
+
+      function choose(side) {
+        if (!state || state.done || !state.activeMerge || isAnimating) return;
+
+        history.push(JSON.stringify(state));
+        const m = state.activeMerge;
+        const leftGroup = m.left[m.leftIdx];
+        const rightGroup = m.right[m.rightIdx];
+
+        state.battles += 1;
+        if (side === "left") {
+          m.merged.push(leftGroup);
+          m.leftIdx += 1;
+          state.completedUnits += groupLength(leftGroup);
+        } else if (side === "right") {
+          m.merged.push(rightGroup);
+          m.rightIdx += 1;
+          state.completedUnits += groupLength(rightGroup);
+        } else {
+          // Tie: combine both groups so transitive equivalence holds
+          m.merged.push([...leftGroup, ...rightGroup]);
+          m.leftIdx += 1;
+          m.rightIdx += 1;
+          state.completedUnits += groupLength(leftGroup) + groupLength(rightGroup);
+          state.ties += 1;
+        }
+
+        const winEl = side === "left" ? elCardLeft : side === "right" ? elCardRight : null;
+        if (winEl) {
+          isAnimating = true;
+          winEl.classList.add("flash-win");
+          setTimeout(() => {
+            winEl.classList.remove("flash-win");
+            advanceQueue(state);
+            saveSession();
+            render();
+            isAnimating = false;
+          }, 95);
+        } else {
+          advanceQueue(state);
+          saveSession();
+          render();
+        }
+      }
+
+      function undo() {
+        if (history.length === 0 || isAnimating) return;
+        state = JSON.parse(history.pop());
+        saveSession();
+        render();
+      }
+
+      function getRankedGroups(st) {
+        return (st.runs && st.runs[0]) ? st.runs[0] : [];
+      }
+
+      function getFlatRanking(st) {
+        const groups = getRankedGroups(st);
+        const rows = [];
+        let rankCounter = 1;
+        for (const grp of groups) {
+          const isTied = grp.length > 1;
+          for (const id of grp) {
+            rows.push({
+              rank: rankCounter,
+              isTied,
+              id,
+              pres: PRESIDENT_LOOKUP[id],
+              tier: st.tierMap[id] || "C"
+            });
+          }
+          rankCounter += grp.length;
+        }
+        return rows;
+      }
+
+      function assignTiers(st, presetKey) {
+        const weights = TIER_PRESETS[presetKey] || TIER_PRESETS.bell;
+        const cutoffs = [];
+        let cum = 0;
+        for (const t of TIERS) {
+          cum += weights[t];
+          cutoffs.push({ tier: t, limit: cum });
+        }
+
+        const groups = getRankedGroups(st);
+        const total = st.totalItems || 1;
+        const map = {};
+        let idx = 0;
+        for (const grp of groups) {
+          const midpoint = (idx + grp.length / 2) / total;
+          let chosenTier = "F";
+          for (const c of cutoffs) {
+            if (midpoint <= c.limit + 1e-9) {
+              chosenTier = c.tier;
+              break;
+            }
+          }
+          for (const id of grp) {
+            map[id] = chosenTier;
+          }
+          idx += grp.length;
+        }
+        st.tierPreset = presetKey;
+        st.tierMap = map;
+      }
+
+      // View Switching & Rendering
+      function showView(name) {
+        elSetup.classList.toggle("hidden", name !== "setup");
+        elArena.classList.toggle("hidden", name !== "arena");
+        elResults.classList.toggle("hidden", name !== "results");
+      }
+
+      function renderSetup() {
+        showView("setup");
+        const saved = loadSession();
+        if (saved) {
+          const s = saved.state;
+          const pct = s.done ? 100 : Math.min(99, Math.round((s.completedUnits / Math.max(1, s.totalUnits)) * 100));
+          elResumeInfo.textContent = s.done
+            ? `Saved completed ranking (${s.totalItems} presidents, ${s.battles} matchups).`
+            : `Saved ranking in progress: ${pct}% complete (${s.battles} matchups done).`;
+          elResumeBanner.classList.remove("hidden");
+        } else {
+          elResumeBanner.classList.add("hidden");
+        }
+      }
+
+      function renderCard(side, group) {
+        const primary = PRESIDENT_LOOKUP[group[0]];
+        const elBadge = document.getElementById(`${side}-badge`);
+        const elName = document.getElementById(`${side}-name`);
+        const elMeta = document.getElementById(`${side}-meta`);
+        const elYears = document.getElementById(`${side}-years`);
+        const elParty = document.getElementById(`${side}-party`);
+        const elTied = document.getElementById(`${side}-tied`);
+
+        elBadge.textContent = primary.badge;
+        elName.textContent = primary.name;
+        elYears.textContent = `${primary.term} President · ${primary.years}`;
+        elParty.textContent = primary.party;
+
+        const showMeta = state.showMeta;
+        elBadge.classList.toggle("hidden", !showMeta);
+        elMeta.classList.toggle("hidden", !showMeta);
+
+        if (group.length > 1) {
+          const others = group.slice(1).map(id => PRESIDENT_LOOKUP[id].name).join(", ");
+          elTied.textContent = `Tied with: ${others}`;
+          elTied.classList.remove("hidden");
+        } else {
+          elTied.classList.add("hidden");
+        }
+      }
+
+      function renderArena() {
+        showView("arena");
+        const m = state.activeMerge;
+        const pct = Math.min(99, Math.round((state.completedUnits / Math.max(1, state.totalUnits)) * 100));
+        elStatMatchup.textContent = String(state.battles + 1);
+        elStatPercent.textContent = `${pct}%`;
+        elProgressFill.style.width = `${pct}%`;
+        elProgressRole.setAttribute("aria-valuenow", String(pct));
+
+        if (state.ties > 0) {
+          elStatTies.textContent = String(state.ties);
+          elStatTiesWrap.classList.remove("hidden");
+        } else {
+          elStatTiesWrap.classList.add("hidden");
+        }
+
+        elBtnUndo.disabled = history.length === 0;
+        elBtnToggleMetaArena.textContent = state.showMeta ? "Hide details" : "Show details";
+
+        renderCard("left", m.left[m.leftIdx]);
+        renderCard("right", m.right[m.rightIdx]);
+      }
+
+      function renderResults() {
+        showView("results");
+        elTierPreset.value = state.tierPreset || "bell";
+        const tieText = state.ties > 0 ? ` · ${state.ties} tie${state.ties === 1 ? "" : "s"}` : "";
+        elResultsSummary.textContent = `${state.totalItems} presidents ranked in ${state.battles} matchups${tieText}`;
+
+        const flat = getFlatRanking(state);
+
+        // Render Tier Board
+        const buckets = {};
+        for (const t of TIERS) buckets[t] = [];
+        for (const row of flat) {
+          (buckets[row.tier] || buckets.C).push(row);
+        }
+
+        elTierBoard.innerHTML = "";
+        for (const tier of TIERS) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "tier-row";
+
+          const labelEl = document.createElement("div");
+          labelEl.className = "tier-label";
+          labelEl.dataset.tier = tier;
+          labelEl.innerHTML = `${tier}<span class="tier-count">${buckets[tier].length}</span>`;
+
+          const zoneEl = document.createElement("div");
+          zoneEl.className = "tier-dropzone";
+          zoneEl.dataset.tier = tier;
+
+          zoneEl.addEventListener("dragover", e => {
+            e.preventDefault();
+            zoneEl.classList.add("drag-over");
+          });
+          zoneEl.addEventListener("dragleave", () => {
+            zoneEl.classList.remove("drag-over");
+          });
+          zoneEl.addEventListener("drop", e => {
+            e.preventDefault();
+            zoneEl.classList.remove("drag-over");
+            const id = e.dataTransfer.getData("text/plain") || draggedId;
+            if (id && state.tierMap[id] !== tier) {
+              state.tierMap[id] = tier;
+              saveSession();
+              renderResults();
+            }
+          });
+
+          if (buckets[tier].length === 0) {
+            const empty = document.createElement("span");
+            empty.className = "tier-empty";
+            empty.textContent = "Drop presidents here";
+            zoneEl.appendChild(empty);
+          } else {
+            for (const item of buckets[tier]) {
+              const chip = document.createElement("div");
+              chip.className = "tier-chip";
+              chip.draggable = true;
+              chip.dataset.id = item.id;
+
+              chip.addEventListener("dragstart", e => {
+                draggedId = item.id;
+                chip.classList.add("dragging");
+                e.dataTransfer.setData("text/plain", item.id);
+                e.dataTransfer.effectAllowed = "move";
+              });
+              chip.addEventListener("dragend", () => {
+                draggedId = null;
+                chip.classList.remove("dragging");
+              });
+
+              const rankSpan = document.createElement("span");
+              rankSpan.className = "chip-rank";
+              rankSpan.textContent = item.isTied ? `=${item.rank}` : `#${item.rank}`;
+
+              const nameSpan = document.createElement("span");
+              nameSpan.className = "chip-name";
+              nameSpan.textContent = item.pres.name;
+
+              const select = document.createElement("select");
+              select.className = "move-select";
+              select.title = "Move to tier";
+              select.setAttribute("aria-label", `Tier for ${item.pres.name}`);
+              for (const tOpt of TIERS) {
+                const opt = document.createElement("option");
+                opt.value = tOpt;
+                opt.textContent = tOpt;
+                if (tOpt === tier) opt.selected = true;
+                select.appendChild(opt);
+              }
+              select.addEventListener("change", () => {
+                state.tierMap[item.id] = select.value;
+                saveSession();
+                renderResults();
+              });
+
+              chip.appendChild(rankSpan);
+              chip.appendChild(nameSpan);
+              chip.appendChild(select);
+              zoneEl.appendChild(chip);
+            }
+          }
+
+          rowEl.appendChild(labelEl);
+          rowEl.appendChild(zoneEl);
+          elTierBoard.appendChild(rowEl);
+        }
+
+        // Render Ranked Table
+        elRankedTbody.innerHTML = "";
+        for (const item of flat) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="rank-num">${item.isTied ? "=" + item.rank : item.rank}</td>
+            <td><strong>${escapeHtml(item.pres.name)}</strong></td>
+            <td>${escapeHtml(item.pres.term)}</td>
+            <td>${escapeHtml(item.pres.years)}</td>
+            <td>${escapeHtml(item.pres.party)}</td>
+            <td><span class="tier-pill" data-tier="${item.tier}">${item.tier}</span></td>
+          `;
+          elRankedTbody.appendChild(tr);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function render() {
+        if (!state) {
+          renderSetup();
+        } else if (state.done) {
+          renderResults();
+        } else {
+          renderArena();
+        }
+      }
+
+      // Export helpers
+      function buildTextSummary() {
+        const flat = getFlatRanking(state);
+        const lines = ["My U.S. Presidential Ranking", "============================"];
+        for (const tier of TIERS) {
+          const names = flat
+            .filter(r => r.tier === tier)
+            .map(r => `${r.isTied ? "=" : "#"}${r.rank} ${r.pres.name}`);
+          if (names.length > 0) {
+            lines.push(`\n[${tier} Tier]`);
+            lines.push(names.join("\n"));
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function copyResults() {
+        const text = buildTextSummary();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast("Ranking copied to clipboard!"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Ranking copied to clipboard!");
+        } catch (err) {
+          showToast("Unable to copy automatically.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        const flat = getFlatRanking(state);
+        const q = v => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = [["Rank", "President", "Term", "Years", "Party", "Tier"].map(q).join(",")];
+        for (const item of flat) {
+          rows.push([
+            item.isTied ? `=${item.rank}` : item.rank,
+            item.pres.name,
+            item.pres.term,
+            item.pres.years,
+            item.pres.party,
+            item.tier
+          ].map(q).join(","));
+        }
+        const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "presidential-ranking.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSV downloaded!");
+      }
+
+      // Wire up Events
+      elScopeGrid.addEventListener("click", e => {
+        const btn = e.target.closest(".scope-card");
+        if (!btn) return;
+        for (const c of elScopeGrid.querySelectorAll(".scope-card")) {
+          c.classList.remove("selected");
+        }
+        btn.classList.add("selected");
+        selectedScope = btn.dataset.scope;
+      });
+
+      document.getElementById("btn-start").addEventListener("click", () => {
+        history = [];
+        state = createInitialState(selectedScope, elOptShowMeta.checked);
+        saveSession();
+        render();
+      });
+
+      document.getElementById("btn-resume").addEventListener("click", () => {
+        const saved = loadSession();
+        if (!saved) return;
+        state = saved.state;
+        history = Array.isArray(saved.history) ? saved.history : [];
+        if (state.done && (!state.tierMap || Object.keys(state.tierMap).length === 0)) {
+          assignTiers(state, state.tierPreset || "bell");
+        }
+        render();
+      });
+
+      document.getElementById("btn-discard").addEventListener("click", () => {
+        clearSession();
+        renderSetup();
+        showToast("Saved session discarded.");
+      });
+
+      elCardLeft.addEventListener("click", () => choose("left"));
+      elCardRight.addEventListener("click", () => choose("right"));
+      elBtnTie.addEventListener("click", () => choose("tie"));
+      elBtnUndo.addEventListener("click", undo);
+
+      elBtnToggleMetaArena.addEventListener("click", () => {
+        if (!state) return;
+        state.showMeta = !state.showMeta;
+        saveSession();
+        renderArena();
+      });
+
+      document.getElementById("btn-back-menu").addEventListener("click", () => {
+        state = null;
+        renderSetup();
+      });
+
+      document.getElementById("btn-restart").addEventListener("click", () => {
+        state = null;
+        history = [];
+        renderSetup();
+      });
+
+      elTierPreset.addEventListener("change", () => {
+        if (!state || !state.done) return;
+        assignTiers(state, elTierPreset.value);
+        saveSession();
+        renderResults();
+        showToast("Tier distribution updated.");
+      });
+
+      document.querySelectorAll(".view-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.view;
+          document.querySelectorAll(".view-tab").forEach(t => {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          elTiersContainer.classList.toggle("hidden", target !== "tiers");
+          elListContainer.classList.toggle("hidden", target !== "list");
+        });
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", copyResults);
+      document.getElementById("btn-csv").addEventListener("click", exportCsv);
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      // Keyboard Shortcuts during Arena
+      document.addEventListener("keydown", e => {
+        if (!state || state.done) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "select" || tag === "textarea") return;
+
+        const key = e.key.toLowerCase();
+        if (key === "arrowleft" || key === "a") {
+          e.preventDefault();
+          choose("left");
+        } else if (key === "arrowright" || key === "d") {
+          e.preventDefault();
+          choose("right");
+        } else if (key === "arrowdown" || key === "s") {
+          e.preventDefault();
+          choose("tie");
+        } else if (key === "z" || key === "backspace") {
+          if (history.length > 0) {
+            e.preventDefault();
+            undo();
+          }
+        }
+      });
+
+      // Boot
+      renderSetup();
+    })();
+  </script>
+</body>
+</html>
